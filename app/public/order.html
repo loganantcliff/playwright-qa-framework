@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Order confirmed | Demo Shop</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/products">Demo Shop</a>
+      <nav data-testid="nav" aria-label="Main"></nav>
+    </header>
+    <main>
+      <section class="card" data-testid="order"></section>
+    </main>
+    <script src="/app.js"></script>
+    <script>
+      (async () => {
+        renderHeader();
+        const id = new URLSearchParams(location.search).get('id');
+        const res = await api(`/api/orders/${encodeURIComponent(id)}`);
+        const el = document.querySelector('[data-testid="order"]');
+        if (!res.ok) {
+          el.innerHTML = '<h1>Order not found</h1>';
+          return;
+        }
+        el.innerHTML = `
+        <h1 class="success">Thank you! Your order is confirmed.</h1>
+        <p>Order number: <strong data-testid="order-id">${res.body.id}</strong></p>
+        <p>Status: <span data-testid="order-status">${res.body.status}</span></p>
+        <div data-testid="totals"></div>`;
+        renderTotals(el.querySelector('[data-testid="totals"]'), res.body);
+      })();
+    </script>
+  </body>
+</html>

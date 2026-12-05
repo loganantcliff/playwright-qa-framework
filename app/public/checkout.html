@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Checkout | Demo Shop</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/products">Demo Shop</a>
+      <nav data-testid="nav" aria-label="Main"></nav>
+    </header>
+    <main>
+      <h1>Checkout</h1>
+      <section class="card">
+        <form data-testid="checkout-form" novalidate>
+          <label for="fullName">Full name</label>
+          <input id="fullName" name="fullName" autocomplete="name" />
+          <p class="error" id="fullName-error" data-testid="error-fullName"></p>
+          <label for="address">Street address</label>
+          <input id="address" name="address" autocomplete="street-address" />
+          <p class="error" id="address-error" data-testid="error-address"></p>
+          <label for="zip">ZIP code</label>
+          <input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" />
+          <p class="error" id="zip-error" data-testid="error-zip"></p>
+          <label for="promoCode">Promo code (optional)</label>
+          <input id="promoCode" name="promoCode" />
+          <p class="error" id="promoCode-error" data-testid="error-promoCode"></p>
+          <p class="error" role="alert" data-testid="form-error"></p>
+          <button type="submit">Place order</button>
+        </form>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+    <script>
+      renderHeader();
+      document.querySelector('[data-testid="checkout-form"]').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = e.target;
+        for (const el of f.querySelectorAll('.error')) el.textContent = '';
+        for (const input of f.querySelectorAll('input')) input.removeAttribute('aria-invalid');
+        const payload = {
+          shipping: { fullName: f.fullName.value, address: f.address.value, zip: f.zip.value.trim() },
+          promoCode: f.promoCode.value.trim() || undefined,
+        };
+        const res = await api('/api/orders', { method: 'POST', body: JSON.stringify(payload) });
+        if (res.ok) {
+          location.href = `/order?id=${res.body.id}`;
+          return;
+        }
+        for (const [field, msg] of Object.entries(res.body.fields || {})) {
+          f.querySelector(`[data-testid="error-${field}"]`).textContent = msg;
+          f[field].setAttribute('aria-invalid', 'true');
+          f[field].setAttribute('aria-describedby', `${field}-error`);
+        }
+        if (!res.body.fields) f.querySelector('[data-testid="form-error"]').textContent = res.body.error;
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cart | Demo Shop</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/products">Demo Shop</a>
+      <nav data-testid="nav" aria-label="Main"></nav>
+    </header>
+    <main>
+      <h1>Your cart</h1>
+      <section class="card" data-testid="cart"></section>
+    </main>
+    <script src="/app.js"></script>
+    <script>
+      async function draw() {
+        const { body: cart } = await api('/api/cart');
+        const el = document.querySelector('[data-testid="cart"]');
+        if (!cart.lines.length) {
+          el.innerHTML = '<p data-testid="empty-cart">Your cart is empty. <a href="/products">Browse products</a></p>';
+          return;
+        }
+        el.innerHTML = `
+        <table>
+          <thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Price</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+          <tbody>${cart.lines
+            .map(
+              (l) => `
+            <tr data-testid="cart-line" data-product-id="${l.productId}">
+              <td data-testid="line-name">${l.name}</td>
+              <td data-testid="line-qty">${l.quantity}</td>
+              <td data-testid="line-total">${money(l.lineTotal)}</td>
+              <td><button type="button" class="link" data-testid="remove" aria-label="Remove ${l.name}">Remove</button></td>
+            </tr>`,
+            )
+            .join('')}
+          </tbody>
+        </table>
+        <div data-testid="totals"></div>
+        <p style="text-align:right"><a href="/checkout" data-testid="checkout">Proceed to checkout</a></p>`;
+        renderTotals(el.querySelector('[data-testid="totals"]'), cart);
+      }
+      document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-testid="remove"]');
+        if (!btn) return;
+        await api(`/api/cart/items/${btn.closest('tr').dataset.productId}`, { method: 'DELETE' });
+        draw();
+      });
+      renderHeader();
+      draw();
+    </script>
+  </body>
+</html>

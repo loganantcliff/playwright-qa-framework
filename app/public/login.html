@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Log in | Demo Shop</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header><a class="brand" href="/">Demo Shop</a></header>
+    <main>
+      <section class="card" style="max-width: 400px; margin: auto">
+        <h1>Log in</h1>
+        <form data-testid="login-form" novalidate>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" required />
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required />
+          <p class="error" role="alert" data-testid="login-error"></p>
+          <button type="submit">Log in</button>
+        </form>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+    <script>
+      document.querySelector('[data-testid="login-form"]').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const error = document.querySelector('[data-testid="login-error"]');
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        if (!email || !password) {
+          error.textContent = 'Email and password are required';
+          return;
+        }
+        const res = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+        if (res.ok) location.href = '/products';
+        else error.textContent = res.body.error;
+      });
+    </script>
+  </body>
+</html>
